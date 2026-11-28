@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — Torque &amp; Co.</title>
+<meta name="description" content="Log in to track your bookings, service history, and invoices.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+<style>
+:root{
+  --asphalt: #14161A;
+  --asphalt-2: #1D2025;
+  --asphalt-3: #24282F;
+  --steel: #3A3F47;
+  --chrome: #B8BEC6;
+  --paper: #EFE9DA;
+  --manila: #E7DAB8;
+  --signal: #FF5A1F;
+  --signal-dark: #E24A14;
+  --gauge-green: #2F9E68;
+  --ink: #14161A;
+  --font-display: 'Oswald', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+*{ box-sizing:border-box; }
+body{ font-family: var(--font-body); margin:0; color: var(--ink); background: var(--paper); }
+h1,h2,h3,.display{ font-family: var(--font-display); text-transform:uppercase; letter-spacing:0.02em; font-weight:700; margin:0; }
+.mono{ font-family: var(--font-mono); }
+a{ text-decoration:none; }
+img{ max-width:100%; }
+
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; } }
+
+.tread-texture::before{
+  content:''; position:absolute; inset:0;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 64px);
+  pointer-events:none;
+}
+
+.auth-wrap{ min-height:100vh; display:grid; grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px){ .auth-wrap{ grid-template-columns:1fr; } }
+
+/* ---------- Left brand panel ---------- */
+.auth-brand{
+  background: var(--asphalt); color:#fff; position:relative; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:space-between; padding:44px 52px;
+}
+@media (max-width: 900px){ .auth-brand{ padding:32px 28px; min-height: 280px; } }
+
+.brand{ display:flex; align-items:center; gap:10px; position:relative; z-index:2; }
+.brand-mark{
+  width:36px;height:36px;border-radius:6px;background:var(--signal);
+  display:flex;align-items:center;justify-content:center;color:#14161A;font-family:var(--font-mono);font-weight:700;font-size:15px;
+  transform: rotate(-6deg);
+}
+.brand-name{ font-family: var(--font-display); font-size:19px; letter-spacing:0.04em; color:#fff; }
+.brand-name span{ color: var(--signal); }
+
+.auth-brand-mid{ position:relative; z-index:2; max-width:420px; }
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px;
+  color: var(--signal); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:16px;
+}
+.eyebrow::before{ content:''; width:8px;height:8px;border-radius:50%; background:var(--signal); box-shadow:0 0 0 3px rgba(255,90,31,0.25); }
+.auth-brand-mid h1{ font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height:1.1; margin-bottom:16px; }
+.auth-brand-mid p{ color:var(--chrome); font-size:14.5px; line-height:1.65; }
+
+.mini-gauge-card{
+  background: var(--asphalt-2); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:20px 22px;
+  margin-top:32px; position:relative; z-index:2;
+}
+.mini-gauge-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.mini-gauge-head .mono{ font-size:10.5px; color:var(--chrome); letter-spacing:0.08em; }
+.status-live{ display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--gauge-green); font-family:var(--font-mono); text-transform:uppercase; }
+.status-live::before{ content:''; width:6px;height:6px;border-radius:50%; background:var(--gauge-green); box-shadow:0 0 0 3px rgba(47,158,104,0.25); animation:pulse 2s infinite; }
+@keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.mini-row{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--chrome); padding:7px 0; border-top:1px dashed rgba(255,255,255,0.1); }
+.mini-row:first-of-type{ border-top:none; }
+.mini-row b{ color:#fff; font-family:var(--font-mono); font-weight:400; }
+
+.auth-brand-foot{ position:relative; z-index:2; font-size:12.5px; color:var(--chrome); display:flex; gap:20px; }
+.auth-brand-foot a{ color:var(--chrome); }
+.auth-brand-foot a:hover{ color:#fff; }
+
+.auth-brand .lug-dot{ position:absolute; width:6px; height:6px; border-radius:50%; background: rgba(255,255,255,0.15); }
+
+/* ---------- Right form panel ---------- */
+.auth-form-side{ display:flex; align-items:center; justify-content:center; padding: 48px 24px; }
+.auth-card{
+  width:100%; max-width:420px; background: var(--manila); border-radius:6px; position:relative;
+  padding: 40px 36px 34px 44px; box-shadow: 0 1px 0 rgba(0,0,0,0.05), 0 20px 40px rgba(20,22,26,0.08);
+}
+.auth-card::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:16px;
+  background-image: radial-gradient(circle, var(--paper) 3.5px, transparent 3.7px);
+  background-size: 16px 18px; background-position: -3px -2px; background-repeat: repeat-y;
+}
+.ticket-num-tag{ position:absolute; top:16px; right:18px; font-family:var(--font-mono); font-size:10.5px; color:#8a7a4f; letter-spacing:0.06em; transform:rotate(2deg); }
+
+.auth-card h2{ font-size:1.6rem; color:var(--ink); margin-bottom:8px; }
+.auth-card .sub{ font-size:13.5px; color:#5b5642; margin-bottom:28px; }
+
+.field{ margin-bottom:18px; }
+.field label{ display:block; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#5b5642; margin-bottom:7px; }
+.input-wrap{ position:relative; }
+.input-wrap i.leading{ position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#9a916f; font-size:14px; }
+.field input{
+  width:100%; padding:12px 14px 12px 40px; border:1.5px solid #C9BA8E; border-radius:5px; background:#fff;
+  font-size:14.5px; color:var(--ink); font-family:var(--font-body);
+}
+.field input:focus{ outline:none; border-color:var(--signal); box-shadow: 0 0 0 3px rgba(255,90,31,0.12); }
+.input-wrap .toggle-eye{ position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#9a916f; cursor:pointer; font-size:14px; background:none; border:none; }
+
+.row-between{ display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; font-size:13px; }
+.remember{ display:flex; align-items:center; gap:8px; color:#5b5642; }
+.remember input{ accent-color: var(--signal); width:15px; height:15px; }
+.forgot-link{ color: var(--signal-dark); font-weight:700; }
+.forgot-link:hover{ text-decoration:underline; }
+
+.btn-signal{
+  background: var(--signal); color:#14161A; font-weight:700; font-size:14px; text-transform:uppercase; letter-spacing:0.05em;
+  padding:13px 20px; border-radius:5px; border:1px solid var(--signal); transition: all .2s ease; width:100%;
+  display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+}
+.btn-signal:hover{ background:var(--signal-dark); border-color:var(--signal-dark); color:#fff; }
+
+.divider{ display:flex; align-items:center; gap:12px; margin:22px 0; color:#8a7a4f; font-size:12px; text-transform:uppercase; letter-spacing:0.06em; }
+.divider::before, .divider::after{ content:''; flex:1; height:1px; background:#C9BA8E; }
+
+.role-note{
+  display:flex; gap:10px; align-items:flex-start; background:rgba(255,90,31,0.08); border:1px dashed var(--signal-dark);
+  border-radius:6px; padding:12px 14px; font-size:12.5px; color:#6b3a20; margin-bottom:22px;
+}
+.role-note i{ color:var(--signal-dark); margin-top:2px; }
+
+.switch-line{ text-align:center; font-size:13.5px; color:#5b5642; margin-top:24px; }
+.switch-line a{ color: var(--signal-dark); font-weight:700; }
+.switch-line a:hover{ text-decoration:underline; }
+
+.back-home{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:#5b5642; margin-bottom:20px; font-weight:600; }
+.back-home:hover{ color:var(--ink); }
+
+a:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--signal); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <!-- LEFT BRAND PANEL -->
+  <div class="auth-brand tread-texture">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">T&amp;</span>
+      <span class="brand-name">TORQUE<span>&amp;CO.</span></span>
+    </a>
+
+    <div class="auth-brand-mid">
+      <div class="eyebrow">Welcome back</div>
+      <h1>Pick up right where your last visit left off.</h1>
+      <p>Log in to see live job status, past invoices, and every car on your account in one place.</p>
+
+      <div class="mini-gauge-card">
+        <div class="mini-gauge-head">
+          <span class="mono">ACCOUNT SNAPSHOT</span>
+          <span class="status-live">Synced</span>
+        </div>
+        <div class="mini-row"><span>Vehicles on file</span><b>2</b></div>
+        <div class="mini-row"><span>Last service</span><b>Brake pads · Jun 14</b></div>
+        <div class="mini-row"><span>Next reminder</span><b>Oil change · Sep 02</b></div>
+      </div>
+    </div>
+
+    <div class="auth-brand-foot">
+      <a href="index.html">← Back to homepage</a>
+      <a href="#">Need help?</a>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM PANEL -->
+  <div class="auth-form-side">
+    <div style="width:100%; max-width:420px;">
+      <a href="index.html" class="back-home" style="display:none;"></a>
+      <div class="auth-card">
+        <div class="ticket-num-tag">#LOGIN</div>
+        <h2>Log In</h2>
+        <p class="sub">Enter your details to access your dashboard.</p>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-envelope leading"></i>
+              <input type="email" id="email" placeholder="you@email.com" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-lock leading"></i>
+              <input type="password" id="password" placeholder="Enter your password" required>
+              <button type="button" class="toggle-eye" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <label class="remember"><input type="checkbox"> Remember me</label>
+            <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-signal">Log In <i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <div class="role-note">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Employee or admin? Use the same form — you'll land on the right dashboard automatically based on your account role.</span>
+        </div>
+
+        <div class="switch-line">Don't have an account? <a href="register.html">Register here</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.7/sweetalert2.all.min.js"></script>
+<script>
+  // Password visibility toggle
+  document.querySelectorAll('.toggle-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = btn.previousElementSibling;
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') { input.type = 'text'; icon.className = 'fa-solid fa-eye-slash'; }
+      else { input.type = 'password'; icon.className = 'fa-solid fa-eye'; }
+    });
+  });
+
+  // Forgot password
+  document.getElementById('forgotLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    Swal.fire({
+      title: 'Reset your password',
+      input: 'email',
+      inputPlaceholder: 'you@email.com',
+      confirmButtonText: 'Send reset link',
+      confirmButtonColor: '#FF5A1F',
+      showCancelButton: true,
+    }).then((res) => {
+      if (res.isConfirmed) {
+        Swal.fire({ title: 'Check your inbox', text: "If that email exists, we've sent a reset link.", icon: 'success', confirmButtonColor: '#FF5A1F' });
+      }
+    });
+  });
+
+  // Submit demo
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    if (!email || !password) {
+      Swal.fire({ title: 'Missing info', text: 'Please fill in both fields.', icon: 'warning', confirmButtonColor: '#FF5A1F' });
+      return;
+    }
+    Swal.fire({ title: 'Logged in', text: 'This will redirect to your dashboard once the backend is connected.', icon: 'success', confirmButtonColor: '#FF5A1F' });
+  });
+</script>
+</body>
+</html>

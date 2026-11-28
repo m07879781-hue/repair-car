@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard — Torque &amp; Co.</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+<style>
+:root{
+  --asphalt: #14161A;
+  --asphalt-2: #1D2025;
+  --asphalt-3: #24282F;
+  --steel: #3A3F47;
+  --chrome: #B8BEC6;
+  --paper: #EFE9DA;
+  --paper-2: #F7F4EC;
+  --manila: #E7DAB8;
+  --signal: #FF5A1F;
+  --signal-dark: #E24A14;
+  --gauge-green: #2F9E68;
+  --amber: #E0A100;
+  --danger: #D6432F;
+  --ink: #14161A;
+  --font-display: 'Oswald', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+*{ box-sizing:border-box; }
+body{ font-family: var(--font-body); margin:0; color: var(--ink); background: var(--paper-2); }
+h1,h2,h3,h4,.display{ font-family: var(--font-display); text-transform:uppercase; letter-spacing:0.02em; font-weight:700; margin:0; }
+.mono{ font-family: var(--font-mono); }
+a{ text-decoration:none; color:inherit; }
+button{ font-family: var(--font-body); cursor:pointer; }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; } }
+
+.app{ display:grid; grid-template-columns: 260px 1fr; min-height:100vh; }
+@media (max-width: 900px){ .app{ grid-template-columns: 1fr; } }
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  background: var(--asphalt); color:#fff; position:sticky; top:0; height:100vh; display:flex; flex-direction:column;
+  padding: 26px 18px;
+}
+@media (max-width: 900px){
+  .sidebar{ position:fixed; z-index:1000; left:0; top:0; width:260px; transform:translateX(-100%); transition: transform .25s ease; }
+  .sidebar.open{ transform:translateX(0); }
+}
+.brand{ display:flex; align-items:center; gap:10px; padding: 4px 10px 26px; }
+.brand-mark{ width:34px;height:34px;border-radius:6px;background:var(--signal); display:flex;align-items:center;justify-content:center;color:#14161A;font-family:var(--font-mono);font-weight:700;font-size:14px; transform: rotate(-6deg); }
+.brand-name{ font-family: var(--font-display); font-size:17px; letter-spacing:0.04em; color:#fff; }
+.brand-name span{ color: var(--signal); }
+
+.side-label{ font-family:var(--font-mono); font-size:10.5px; color:#6f7580; letter-spacing:0.1em; text-transform:uppercase; padding:14px 10px 8px; }
+.side-nav{ list-style:none; padding:0; margin:0; }
+.side-nav li a{
+  display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:6px; font-size:14px; color:var(--chrome); font-weight:500;
+  margin-bottom:2px; transition: all .15s ease; position:relative;
+}
+.side-nav li a i{ width:18px; text-align:center; font-size:14px; }
+.side-nav li a:hover{ background: var(--asphalt-2); color:#fff; }
+.side-nav li a.active{ background: var(--asphalt-2); color:#fff; }
+.side-nav li a.active::before{ content:''; position:absolute; left:-18px; top:0; bottom:0; width:3px; background:var(--signal); border-radius:0 3px 3px 0; }
+.side-nav li a .badge-count{ margin-left:auto; background: var(--signal); color:#14161A; font-family:var(--font-mono); font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:10px; }
+
+.sidebar-foot{ margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08); }
+.mini-profile{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; }
+.mini-avatar{ width:36px;height:36px;border-radius:50%; background:var(--signal); color:#14161A; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:13px; flex-shrink:0; }
+.mini-profile h5{ font-size:13px; margin:0; color:#fff; font-weight:600; text-transform:none; letter-spacing:0; }
+.mini-profile span{ font-size:11.5px; color:var(--chrome); }
+.logout-link{ display:flex; align-items:center; gap:10px; padding:11px 10px; font-size:13.5px; color:var(--chrome); margin-top:6px; }
+.logout-link:hover{ color:#fff; }
+
+/* ---------- Main ---------- */
+.main{ padding: 26px 32px 60px; }
+@media (max-width: 600px){ .main{ padding: 20px 16px 48px; } }
+
+.topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; gap:16px; flex-wrap:wrap; }
+.topbar-left{ display:flex; align-items:center; gap:14px; }
+.mobile-toggle{ display:none; background:var(--asphalt); color:#fff; border:none; width:38px;height:38px;border-radius:6px; }
+@media (max-width: 900px){ .mobile-toggle{ display:flex; align-items:center; justify-content:center; } }
+.topbar h1{ font-size:1.5rem; color:var(--ink); }
+.topbar .sub{ font-size:13px; color:#7a7768; font-family:var(--font-body); text-transform:none; letter-spacing:0; margin-top:2px; }
+.topbar-right{ display:flex; align-items:center; gap:14px; }
+.bell-btn{ position:relative; width:40px;height:40px;border-radius:8px; background:#fff; border:1px solid #E2DBC5; display:flex; align-items:center; justify-content:center; color:var(--ink); }
+.bell-btn .dot{ position:absolute; top:8px; right:9px; width:7px;height:7px; border-radius:50%; background:var(--signal); }
+.btn-signal{
+  background: var(--signal); color:#14161A; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:0.05em;
+  padding:11px 18px; border-radius:6px; border:1px solid var(--signal); transition: all .2s ease; display:inline-flex; align-items:center; gap:8px;
+}
+.btn-signal:hover{ background:var(--signal-dark); border-color:var(--signal-dark); color:#fff; }
+.btn-outline{ border:1.5px solid #C9BA8E; color:#5b5642; font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.05em; padding:9px 15px; border-radius:6px; background:#fff; display:inline-flex; align-items:center; gap:7px; }
+.btn-outline:hover{ border-color:var(--ink); color:var(--ink); }
+
+.tab-panel{ display:none; }
+.tab-panel.active{ display:block; }
+
+/* ---------- Stat / dial cards ---------- */
+.stat-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; margin-bottom:28px; }
+@media (max-width: 991px){ .stat-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 500px){ .stat-grid{ grid-template-columns: 1fr; } }
+.stat-card{ background:#fff; border-radius:10px; padding:20px 20px; border:1px solid #E9E2CB; display:flex; align-items:center; gap:14px; }
+.stat-card svg{ width:52px; height:52px; flex-shrink:0; }
+.stat-val{ font-family:var(--font-mono); font-size:1.5rem; font-weight:700; color:var(--ink); line-height:1; }
+.stat-label{ font-size:11.5px; color:#8a8672; text-transform:uppercase; letter-spacing:0.06em; margin-top:5px; }
+
+/* ---------- Content grid ---------- */
+.content-grid{ display:grid; grid-template-columns: 1.4fr 1fr; gap:20px; align-items:start; }
+@media (max-width: 991px){ .content-grid{ grid-template-columns: 1fr; } }
+
+.panel{ background:#fff; border-radius:10px; border:1px solid #E9E2CB; padding:22px 22px 8px; margin-bottom:20px; }
+.panel-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.panel-head h3{ font-size:1.05rem; color:var(--ink); }
+.panel-head a{ font-size:12px; font-weight:700; color:var(--signal-dark); text-transform:uppercase; letter-spacing:0.05em; }
+
+/* Job ticket row (appointment) */
+.job-row{ display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px dashed #E2DBC5; }
+.job-row:first-child{ border-top:none; }
+.job-icon{ width:42px;height:42px;border-radius:8px; background:var(--asphalt); color:var(--signal); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.job-info{ flex:1; min-width:0; }
+.job-info h5{ font-size:14px; font-weight:600; margin:0 0 2px; text-transform:none; letter-spacing:0; }
+.job-info span{ font-size:12.5px; color:#8a8672; }
+.status-chip{ font-family:var(--font-mono); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:5px 10px; border-radius:20px; white-space:nowrap; }
+.status-confirmed{ background:rgba(47,158,104,0.12); color:var(--gauge-green); }
+.status-pending{ background:rgba(224,161,0,0.14); color:#8a6400; }
+.status-progress{ background:rgba(255,90,31,0.12); color:var(--signal-dark); }
+.status-done{ background:#EEE9DC; color:#7a7768; }
+
+/* Vehicle cards */
+.vehicle-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; }
+@media (max-width: 700px){ .vehicle-grid{ grid-template-columns:1fr; } }
+.vehicle-card{ background:#fff; border:1px solid #E9E2CB; border-radius:10px; padding:18px 18px 16px; }
+.vehicle-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+.vehicle-plate{ font-family:var(--font-mono); font-size:11px; background:var(--asphalt); color:#fff; padding:4px 9px; border-radius:4px; letter-spacing:0.06em; }
+.vehicle-card h4{ font-size:15.5px; text-transform:none; letter-spacing:0; margin:2px 0 2px; }
+.vehicle-card .meta{ font-size:12.5px; color:#8a8672; }
+.vehicle-stats{ display:flex; gap:18px; margin-top:14px; padding-top:14px; border-top:1px dashed #E2DBC5; }
+.vehicle-stats div{ font-size:11.5px; color:#8a8672; }
+.vehicle-stats b{ display:block; font-family:var(--font-mono); font-size:14px; color:var(--ink); font-weight:700; }
+.add-vehicle-card{
+  border:1.5px dashed #C9BA8E; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; color:#8a8672; font-size:13px; font-weight:600; padding:30px; min-height:150px; background:transparent;
+}
+.add-vehicle-card i{ font-size:22px; color:var(--signal-dark); }
+.add-vehicle-card:hover{ border-color:var(--signal); color:var(--signal-dark); }
+
+/* Table */
+.data-table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+.data-table th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:#8a8672; padding:10px 12px; border-bottom:2px solid #E9E2CB; }
+.data-table td{ padding:14px 12px; border-bottom:1px solid #F0EBDC; color:#3d3c37; }
+.data-table tr:last-child td{ border-bottom:none; }
+.icon-btn{ width:30px;height:30px; border-radius:6px; border:1px solid #E2DBC5; background:#fff; display:inline-flex; align-items:center; justify-content:center; color:#5b5642; font-size:12px; }
+.icon-btn:hover{ border-color:var(--signal); color:var(--signal-dark); }
+.icon-btn.danger:hover{ border-color:var(--danger); color:var(--danger); }
+
+/* History timeline */
+.timeline{ position:relative; padding-left:26px; }
+.timeline::before{ content:''; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:#E9E2CB; }
+.tl-item{ position:relative; padding-bottom:26px; }
+.tl-item:last-child{ padding-bottom:0; }
+.tl-dot{ position:absolute; left:-26px; top:2px; width:14px;height:14px; border-radius:50%; background:#fff; border:3px solid var(--gauge-green); }
+.tl-item h5{ font-size:14.5px; font-weight:600; text-transform:none; letter-spacing:0; margin-bottom:3px; }
+.tl-item .tl-meta{ font-size:12px; color:#8a8672; margin-bottom:6px; }
+.tl-item p{ font-size:13px; color:#5b5642; margin:0 0 8px; }
+
+/* Profile form */
+.form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:600px){ .form-grid{ grid-template-columns:1fr; } }
+.field label{ display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#5b5642; margin-bottom:7px; }
+.field input, .field select, .field textarea{
+  width:100%; padding:11px 13px; border:1.5px solid #E2DBC5; border-radius:6px; background:#fff; font-size:13.5px; color:var(--ink); font-family:var(--font-body); margin-bottom:16px;
+}
+.field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--signal); box-shadow:0 0 0 3px rgba(255,90,31,0.1); }
+
+/* Stars input */
+.star-input{ display:flex; gap:6px; font-size:22px; color:#D9D2BC; margin-bottom:16px; }
+.star-input i.active{ color:var(--amber); }
+
+/* Empty state */
+.empty-state{ text-align:center; padding:36px 20px; color:#8a8672; }
+.empty-state i{ font-size:26px; margin-bottom:10px; color:#C9BA8E; }
+.empty-state p{ font-size:13.5px; margin:0; }
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{ outline:2px solid var(--signal); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">T&amp;</span>
+      <span class="brand-name">TORQUE<span>&amp;CO.</span></span>
+    </a>
+
+    <div class="side-label">Menu</div>
+    <ul class="side-nav">
+      <li><a href="#" class="active" data-tab="overview"><i class="fa-solid fa-gauge-high"></i> Overview</a></li>
+      <li><a href="#" data-tab="vehicles"><i class="fa-solid fa-car"></i> My Vehicles</a></li>
+      <li><a href="#" data-tab="bookings"><i class="fa-solid fa-calendar-check"></i> Bookings <span class="badge-count">2</span></a></li>
+      <li><a href="#" data-tab="history"><i class="fa-solid fa-clock-rotate-left"></i> Service History</a></li>
+      <li><a href="#" data-tab="invoices"><i class="fa-solid fa-file-invoice-dollar"></i> Invoices</a></li>
+      <li><a href="#" data-tab="reviews"><i class="fa-solid fa-star"></i> Reviews</a></li>
+    </ul>
+
+    <div class="side-label">Account</div>
+    <ul class="side-nav">
+      <li><a href="#" data-tab="profile"><i class="fa-solid fa-user-gear"></i> Profile Settings</a></li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <div class="mini-profile">
+        <div class="mini-avatar">MK</div>
+        <div><h5>Maria K.</h5><span>Customer</span></div>
+      </div>
+      <a href="index.html" class="logout-link"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</a>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" id="mobileToggle"><i class="fa-solid fa-bars"></i></button>
+        <div>
+          <h1>Welcome back, Maria</h1>
+          <div class="sub">Here's what's happening with your vehicles.</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="bell-btn"><i class="fa-solid fa-bell"></i><span class="dot"></span></button>
+        <a href="index.html#book" class="btn-signal"><i class="fa-solid fa-plus"></i> Book Service</a>
+      </div>
+    </div>
+
+    <!-- ============ OVERVIEW TAB ============ -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#EFE9DA" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke="#FF5A1F" stroke-width="5" stroke-dasharray="60 170" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+          <div><div class="stat-val">2</div><div class="stat-label">Active bookings</div></div>
+        </div>
+        <div class="stat-card">
+          <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#EFE9DA" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke="#2F9E68" stroke-width="5" stroke-dasharray="80 170" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+          <div><div class="stat-val">2</div><div class="stat-label">Cars on file</div></div>
+        </div>
+        <div class="stat-card">
+          <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#EFE9DA" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke="#E0A100" stroke-width="5" stroke-dasharray="110 170" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+          <div><div class="stat-val">$1,240</div><div class="stat-label">Spent this year</div></div>
+        </div>
+        <div class="stat-card">
+          <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#EFE9DA" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke="#3A3F47" stroke-width="5" stroke-dasharray="140 170" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+          <div><div class="stat-val">Sep 02</div><div class="stat-label">Next reminder</div></div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Upcoming appointments</h3><a href="#" data-tab-link="bookings">View all</a></div>
+            <div class="job-row">
+              <div class="job-icon"><i class="fa-solid fa-circle-stop"></i></div>
+              <div class="job-info"><h5>Brake Service — Honda Civic</h5><span>Jul 22, 2026 · 10:30 AM</span></div>
+              <span class="status-chip status-confirmed">Confirmed</span>
+            </div>
+            <div class="job-row">
+              <div class="job-icon"><i class="fa-solid fa-oil-can"></i></div>
+              <div class="job-info"><h5>Oil Change — Toyota Corolla</h5><span>Jul 29, 2026 · 2:00 PM</span></div>
+              <span class="status-chip status-pending">Pending</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Spending, last 6 months</h3></div>
+            <canvas id="spendChart" height="150"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>My garage</h3><a href="#" data-tab-link="vehicles">Manage</a></div>
+            <div class="job-row">
+              <div class="job-icon"><i class="fa-solid fa-car"></i></div>
+              <div class="job-info"><h5>Honda Civic 2019</h5><span>Plate · TRK-4821</span></div>
+            </div>
+            <div class="job-row">
+              <div class="job-icon"><i class="fa-solid fa-car"></i></div>
+              <div class="job-info"><h5>Toyota Corolla 2021</h5><span>Plate · TRK-7790</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Notifications</h3></div>
+            <div class="job-row"><div class="job-icon"><i class="fa-solid fa-bell"></i></div><div class="job-info"><h5>Booking confirmed</h5><span>Your brake service is confirmed for Jul 22.</span></div></div>
+            <div class="job-row"><div class="job-icon"><i class="fa-solid fa-file-invoice"></i></div><div class="job-info"><h5>New invoice</h5><span>Invoice #INV-1042 is ready to view.</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VEHICLES TAB ============ -->
+    <section class="tab-panel" id="tab-vehicles">
+      <div class="panel-head" style="margin-bottom:18px;"><h3 style="font-size:1.2rem;">My Vehicles</h3></div>
+      <div class="vehicle-grid">
+        <div class="vehicle-card">
+          <div class="vehicle-top">
+            <div><h4>Honda Civic</h4><div class="meta">2019 · Silver</div></div>
+            <span class="vehicle-plate">TRK-4821</span>
+          </div>
+          <div class="vehicle-stats">
+            <div>Mileage<b>42,300 mi</b></div>
+            <div>Last service<b>Jun 14</b></div>
+            <div>Open jobs<b>1</b></div>
+          </div>
+        </div>
+        <div class="vehicle-card">
+          <div class="vehicle-top">
+            <div><h4>Toyota Corolla</h4><div class="meta">2021 · Blue</div></div>
+            <span class="vehicle-plate">TRK-7790</span>
+          </div>
+          <div class="vehicle-stats">
+            <div>Mileage<b>18,750 mi</b></div>
+            <div>Last service<b>Mar 02</b></div>
+            <div>Open jobs<b>1</b></div>
+          </div>
+        </div>
+        <button class="add-vehicle-card" id="addVehicleBtn"><i class="fa-solid fa-circle-plus"></i> Add a vehicle</button>
+      </div>
+    </section>
+
+    <!-- ============ BOOKINGS TAB ============ -->
+    <section class="tab-panel" id="tab-bookings">
+      <div class="panel">
+        <div class="panel-head"><h3>Bookings</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Service</th><th>Vehicle</th><th>Date</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Brake Service</td><td>Honda Civic</td><td>Jul 22, 2026 · 10:30 AM</td><td><span class="status-chip status-confirmed">Confirmed</span></td>
+              <td><button class="icon-btn danger" title="Cancel"><i class="fa-solid fa-xmark"></i></button></td></tr>
+            <tr><td>Oil Change</td><td>Toyota Corolla</td><td>Jul 29, 2026 · 2:00 PM</td><td><span class="status-chip status-pending">Pending</span></td>
+              <td><button class="icon-btn danger" title="Cancel"><i class="fa-solid fa-xmark"></i></button></td></tr>
+            <tr><td>AC Repair</td><td>Honda Civic</td><td>Jun 30, 2026 · 9:00 AM</td><td><span class="status-chip status-done">Completed</span></td>
+              <td><button class="icon-btn" title="View"><i class="fa-solid fa-eye"></i></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ HISTORY TAB ============ -->
+    <section class="tab-panel" id="tab-history">
+      <div class="panel">
+        <div class="panel-head"><h3>Service History</h3></div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <h5>Brake pads &amp; rotor service — Honda Civic</h5>
+            <div class="tl-meta">Jun 14, 2026 · Technician: R. Alvarez</div>
+            <p>Replaced front brake pads and resurfaced rotors. Fluid topped off.</p>
+            <a href="#" class="btn-outline" style="padding:7px 12px; font-size:11px;"><i class="fa-solid fa-download"></i> Invoice #INV-1038</a>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <h5>AC recharge — Honda Civic</h5>
+            <div class="tl-meta">Jun 30, 2026 · Technician: J. Park</div>
+            <p>Recharged refrigerant, tested for leaks — none found.</p>
+            <a href="#" class="btn-outline" style="padding:7px 12px; font-size:11px;"><i class="fa-solid fa-download"></i> Invoice #INV-1029</a>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <h5>Oil &amp; filter change — Toyota Corolla</h5>
+            <div class="tl-meta">Mar 02, 2026 · Technician: R. Alvarez</div>
+            <p>Full synthetic oil change, filter replaced, fluids checked.</p>
+            <a href="#" class="btn-outline" style="padding:7px 12px; font-size:11px;"><i class="fa-solid fa-download"></i> Invoice #INV-0994</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INVOICES TAB ============ -->
+    <section class="tab-panel" id="tab-invoices">
+      <div class="panel">
+        <div class="panel-head"><h3>Invoices</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Invoice</th><th>Service</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="mono">INV-1042</td><td>Brake Service</td><td>Jul 22, 2026</td><td class="mono">$129.00</td><td><span class="status-chip status-pending">Unpaid</span></td>
+              <td><button class="icon-btn" title="Download"><i class="fa-solid fa-download"></i></button></td></tr>
+            <tr><td class="mono">INV-1038</td><td>Brake Pads &amp; Rotors</td><td>Jun 14, 2026</td><td class="mono">$286.50</td><td><span class="status-chip status-confirmed">Paid</span></td>
+              <td><button class="icon-btn" title="Download"><i class="fa-solid fa-download"></i></button></td></tr>
+            <tr><td class="mono">INV-1029</td><td>AC Recharge</td><td>Jun 30, 2026</td><td class="mono">$99.00</td><td><span class="status-chip status-confirmed">Paid</span></td>
+              <td><button class="icon-btn" title="Download"><i class="fa-solid fa-download"></i></button></td></tr>
+            <tr><td class="mono">INV-0994</td><td>Oil Change</td><td>Mar 02, 2026</td><td class="mono">$49.00</td><td><span class="status-chip status-confirmed">Paid</span></td>
+              <td><button class="icon-btn" title="Download"><i class="fa-solid fa-download"></i></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ REVIEWS TAB ============ -->
+    <section class="tab-panel" id="tab-reviews">
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Leave a review</h3></div>
+          <div class="star-input" id="starInput">
+            <i class="fa-solid fa-star" data-val="1"></i><i class="fa-solid fa-star" data-val="2"></i><i class="fa-solid fa-star" data-val="3"></i><i class="fa-solid fa-star" data-val="4"></i><i class="fa-solid fa-star" data-val="5"></i>
+          </div>
+          <div class="field"><textarea rows="4" placeholder="How was your last visit?"></textarea></div>
+          <button class="btn-signal" id="submitReview">Submit Review</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Your past reviews</h3></div>
+          <div class="job-row"><div class="job-icon"><i class="fa-solid fa-star"></i></div><div class="job-info"><h5>★★★★★ Brake Service</h5><span>"Fast and explained everything clearly." — Jun 15</span></div></div>
+          <div class="empty-state" style="padding-top:16px;"><p>That's your only review so far.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROFILE TAB ============ -->
+    <section class="tab-panel" id="tab-profile">
+      <div class="panel" style="max-width:640px;">
+        <div class="panel-head"><h3>Profile Settings</h3></div>
+        <div class="form-grid">
+          <div class="field"><label>Full name</label><input type="text" value="Maria K."></div>
+          <div class="field"><label>Email</label><input type="email" value="maria.k@email.com"></div>
+          <div class="field"><label>Phone</label><input type="tel" value="(555) 019-2231"></div>
+          <div class="field"><label>Preferred contact</label>
+            <select><option>Email</option><option>SMS</option><option>Phone call</option></select>
+          </div>
+        </div>
+        <button class="btn-signal" id="saveProfile">Save Changes</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.7/sweetalert2.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<script>
+  // Tab switching
+  function activateTab(tabName){
+    document.querySelectorAll('.side-nav a[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+    document.getElementById('sidebar').classList.remove('open');
+    window.scrollTo({top:0, behavior:'instant'});
+  }
+  document.querySelectorAll('.side-nav a[data-tab]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); activateTab(a.dataset.tab); });
+  });
+  document.querySelectorAll('[data-tab-link]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); activateTab(a.dataset.tabLink); });
+  });
+
+  // Mobile sidebar toggle
+  document.getElementById('mobileToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Add vehicle demo
+  document.getElementById('addVehicleBtn').addEventListener('click', () => {
+    Swal.fire({
+      title: 'Add a vehicle',
+      html: `
+        <input id="swal-brand" class="swal2-input" placeholder="Brand (e.g. Honda)">
+        <input id="swal-model" class="swal2-input" placeholder="Model (e.g. Civic)">
+        <input id="swal-plate" class="swal2-input" placeholder="Plate number">
+      `,
+      confirmButtonText: 'Add vehicle',
+      confirmButtonColor: '#FF5A1F',
+      showCancelButton: true,
+    }).then(res => {
+      if (res.isConfirmed) Swal.fire({ title: 'Vehicle added', icon: 'success', confirmButtonColor: '#FF5A1F' });
+    });
+  });
+
+  // Cancel booking demo
+  document.querySelectorAll('.icon-btn.danger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Swal.fire({
+        title: 'Cancel this booking?',
+        text: "This can't be undone.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, cancel it',
+        confirmButtonColor: '#D6432F',
+        cancelButtonText: 'Keep booking'
+      }).then(res => {
+        if (res.isConfirmed) Swal.fire({ title: 'Booking canceled', icon: 'success', confirmButtonColor: '#FF5A1F' });
+      });
+    });
+  });
+
+  // Star rating input
+  const stars = document.querySelectorAll('#starInput i');
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      const val = parseInt(star.dataset.val);
+      stars.forEach(s => s.classList.toggle('active', parseInt(s.dataset.val) <= val));
+    });
+  });
+  document.getElementById('submitReview').addEventListener('click', () => {
+    Swal.fire({ title: 'Thanks for the feedback', text: 'Your review has been posted.', icon: 'success', confirmButtonColor: '#FF5A1F' });
+  });
+
+  // Save profile
+  document.getElementById('saveProfile').addEventListener('click', () => {
+    Swal.fire({ title: 'Profile updated', icon: 'success', confirmButtonColor: '#FF5A1F' });
+  });
+
+  // Spend chart
+  const ctx = document.getElementById('spendChart');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+      datasets: [{
+        data: [0, 49, 0, 0, 386, 129],
+        backgroundColor: '#FF5A1F',
+        borderRadius: 4,
+        maxBarThickness: 32
+      }]
+    },
+    options: {
+      plugins: { legend: { display:false } },
+      scales: {
+        y: { beginAtZero:true, grid:{ color:'#F0EBDC' }, ticks:{ callback:v=>'$'+v, font:{family:'Space Mono', size:10} } },
+        x: { grid:{ display:false }, ticks:{ font:{family:'Inter', size:11} } }
+      }
+    }
+  });
+</script>
+</body>
+</html>

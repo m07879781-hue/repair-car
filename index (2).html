@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torque &amp; Co. — Full-Service Auto Care</title>
+<meta name="description" content="Book real mechanics for oil changes, brake service, diagnostics and more. Transparent pricing, tracked repairs, no surprises.">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Bootstrap grid/utilities -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<!-- AOS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.1/aos.css" rel="stylesheet">
+
+<style>
+:root{
+  --asphalt: #14161A;
+  --asphalt-2: #1D2025;
+  --asphalt-3: #24282F;
+  --steel: #3A3F47;
+  --chrome: #B8BEC6;
+  --paper: #EFE9DA;
+  --manila: #E7DAB8;
+  --manila-dark: #D9C89C;
+  --signal: #FF5A1F;
+  --signal-dark: #E24A14;
+  --gauge-green: #2F9E68;
+  --ink: #14161A;
+
+  --font-display: 'Oswald', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  margin:0;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4,.display{
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 700;
+  margin:0;
+}
+.mono{ font-family: var(--font-mono); }
+a{ text-decoration:none; }
+.container-xl{ max-width: 1240px; margin:0 auto; padding: 0 24px; }
+section{ position:relative; }
+img{ max-width:100%; display:block; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior:auto !important;}
+}
+
+/* ---------- Texture ---------- */
+.tread-texture{
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 14px);
+}
+
+/* ---------- Navbar ---------- */
+.navbar-custom{
+  position: fixed; top:0; left:0; right:0; z-index: 1000;
+  background: rgba(20,22,26,0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  transition: padding 0.25s ease;
+}
+.navbar-custom .container-xl{ display:flex; align-items:center; justify-content:space-between; padding-top:16px; padding-bottom:16px; }
+.brand{ display:flex; align-items:center; gap:10px; color:#fff; }
+.brand-mark{
+  width:36px;height:36px;border-radius:6px;background:var(--signal);
+  display:flex;align-items:center;justify-content:center;color:#14161A;font-family:var(--font-mono);font-weight:700;font-size:15px;
+  transform: rotate(-6deg);
+}
+.brand-name{ font-family: var(--font-display); font-size:19px; letter-spacing:0.04em; color:#fff; }
+.brand-name span{ color: var(--signal); }
+.nav-links{ display:flex; align-items:center; gap:28px; list-style:none; margin:0; padding:0; }
+.nav-links a{
+  color: var(--chrome); font-size:13.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
+  position:relative; padding:6px 0;
+}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:0; width:0; height:2px; background:var(--signal);
+  transition: width 0.2s ease;
+}
+.nav-links a:hover{ color:#fff; }
+.nav-links a:hover::after{ width:100%; }
+.nav-cta{ display:flex; align-items:center; gap:14px; }
+.btn-ghost-light{
+  color:#fff; font-size:13.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; padding:9px 16px;
+  border:1px solid rgba(255,255,255,0.25); border-radius:4px; transition: all .2s ease;
+}
+.btn-ghost-light:hover{ border-color:#fff; color:#fff; background:rgba(255,255,255,0.06); }
+.btn-signal{
+  background: var(--signal); color:#14161A; font-weight:700; font-size:13.5px; text-transform:uppercase; letter-spacing:0.05em;
+  padding:10px 20px; border-radius:4px; border:1px solid var(--signal); transition: all .2s ease; display:inline-flex; align-items:center; gap:8px;
+}
+.btn-signal:hover{ background:var(--signal-dark); border-color:var(--signal-dark); color:#fff; transform: translateY(-1px); }
+.btn-outline-dark2{
+  border:1.5px solid var(--ink); color:var(--ink); font-weight:700; font-size:13.5px; text-transform:uppercase; letter-spacing:0.05em;
+  padding:10px 20px; border-radius:4px; display:inline-flex; align-items:center; gap:8px; transition: all .2s ease;
+}
+.btn-outline-dark2:hover{ background:var(--ink); color:#fff; }
+.navbar-toggler-custom{ display:none; background:none; border:none; color:#fff; font-size:22px; }
+
+@media (max-width: 991px){
+  .nav-links, .nav-cta .btn-ghost-light{ display:none; }
+  .navbar-toggler-custom{ display:block; }
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  background: var(--asphalt);
+  color:#fff;
+  padding: 168px 0 90px;
+  overflow:hidden;
+  position:relative;
+}
+.hero::before{
+  content:''; position:absolute; inset:0;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 64px);
+  pointer-events:none;
+}
+.hero-grid{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap:48px; align-items:center; position:relative; z-index:2; }
+@media (max-width: 991px){ .hero-grid{ grid-template-columns:1fr; } }
+
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px;
+  color: var(--signal); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:18px;
+}
+.eyebrow::before{ content:''; width:8px;height:8px;border-radius:50%; background:var(--signal); box-shadow:0 0 0 3px rgba(255,90,31,0.25); }
+
+.hero h1{
+  font-size: clamp(2.6rem, 5vw, 4.1rem);
+  line-height: 1.02;
+  color:#fff;
+}
+.hero h1 em{ font-style:normal; color: var(--signal); }
+.hero-sub{
+  font-size:17px; color: var(--chrome); max-width:480px; margin:22px 0 34px; line-height:1.65;
+}
+.hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:48px; }
+.btn-outline-light2{
+  border:1.5px solid rgba(255,255,255,0.3); color:#fff; font-weight:700; font-size:13.5px; text-transform:uppercase; letter-spacing:0.05em;
+  padding:10px 20px; border-radius:4px; display:inline-flex; align-items:center; gap:8px; transition: all .2s ease;
+}
+.btn-outline-light2:hover{ border-color:#fff; background:rgba(255,255,255,0.08); color:#fff; }
+
+/* Dial stat strip - signature element */
+.dial-strip{ display:flex; gap:36px; flex-wrap:wrap; }
+.dial{ display:flex; align-items:center; gap:12px; }
+.dial svg{ width:64px; height:64px; }
+.dial-val{ font-family:var(--font-mono); font-size:22px; font-weight:700; color:#fff; line-height:1; }
+.dial-label{ font-size:11.5px; color:var(--chrome); text-transform:uppercase; letter-spacing:0.08em; margin-top:4px; }
+.dial-needle{ transform-origin: 32px 32px; transition: transform 1.4s cubic-bezier(.2,.9,.25,1); }
+
+/* Hero visual - tachometer */
+.hero-visual{ position:relative; display:flex; justify-content:center; }
+.gauge-wrap{ position:relative; width:100%; max-width:420px; }
+.gauge-card{
+  background: var(--asphalt-2); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:34px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.45);
+}
+.gauge-card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+.gauge-card-head .mono{ font-size:11px; color:var(--chrome); letter-spacing:0.08em; }
+.status-live{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--gauge-green); font-family:var(--font-mono); text-transform:uppercase; }
+.status-live::before{ content:''; width:7px;height:7px;border-radius:50%; background:var(--gauge-green); box-shadow:0 0 0 3px rgba(47,158,104,0.25); animation:pulse 2s infinite; }
+@keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.big-needle{ transform-origin: 210px 210px; animation: sweep 2.2s cubic-bezier(.2,.9,.25,1) forwards; }
+@keyframes sweep{ from{ transform: rotate(-120deg);} to{ transform: rotate(28deg);} }
+.gauge-readout{ text-align:center; margin-top:10px; }
+.gauge-readout .val{ font-family:var(--font-mono); font-size:15px; color:var(--chrome); }
+.gauge-readout .val b{ color:#fff; font-size:20px; }
+
+/* ---------- Section heading ---------- */
+.section-pad{ padding: 100px 0; }
+.section-head{ max-width:640px; margin: 0 auto 56px; text-align:center; }
+.section-head .eyebrow{ color: var(--signal-dark); justify-content:center; }
+.section-head h2{ font-size: clamp(1.9rem, 3.4vw, 2.7rem); color:var(--ink); }
+.section-head p{ color:#4B4A44; font-size:16px; margin-top:14px; line-height:1.6; }
+
+/* ---------- About / Why choose us ---------- */
+.about-section{ background:#fff; }
+.about-grid{ display:grid; grid-template-columns: 0.9fr 1.1fr; gap:60px; align-items:center; }
+@media (max-width: 991px){ .about-grid{ grid-template-columns:1fr; } }
+.about-photo{
+  border-radius:12px; overflow:hidden; position:relative; aspect-ratio: 4/5;
+  background: linear-gradient(160deg, #23262c, #14161A);
+  display:flex; align-items:flex-end; padding:28px; color:#fff;
+}
+.about-photo .tag{ font-family:var(--font-mono); font-size:12px; color:var(--signal); letter-spacing:0.08em; }
+.about-photo .big{ font-family:var(--font-display); font-size:2.2rem; margin-top:8px; }
+.why-item{ display:flex; gap:18px; padding:20px 0; border-bottom:1px solid #E7E3D8; }
+.why-item:last-child{ border-bottom:none; }
+.why-num{ font-family:var(--font-mono); font-size:13px; color:var(--signal-dark); min-width:34px; }
+.why-item h4{ font-size:16px; text-transform:none; letter-spacing:0; margin-bottom:6px; }
+.why-item p{ font-size:14.5px; color:#5b594f; line-height:1.6; margin:0; }
+
+/* ---------- Services - ticket cards (signature) ---------- */
+.services-section{ background: var(--paper); }
+.ticket-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:22px; }
+@media (max-width: 991px){ .ticket-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 575px){ .ticket-grid{ grid-template-columns: 1fr; } }
+
+.ticket{
+  background: var(--manila);
+  border-radius: 4px;
+  position:relative;
+  padding: 26px 22px 22px 30px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.05), 0 12px 24px rgba(20,22,26,0.06);
+  transition: transform .25s ease, box-shadow .25s ease;
+  overflow:hidden;
+}
+.ticket:hover{ transform: translateY(-6px); box-shadow: 0 20px 34px rgba(20,22,26,0.14); }
+.ticket::before{
+  /* perforated edge */
+  content:''; position:absolute; left:0; top:0; bottom:0; width:14px;
+  background-image: radial-gradient(circle, var(--paper) 3px, transparent 3.2px);
+  background-size: 14px 16px; background-position: -3px -2px;
+  background-repeat: repeat-y;
+}
+.ticket-num{ position:absolute; top:14px; right:16px; font-family:var(--font-mono); font-size:10.5px; color:#8a7a4f; letter-spacing:0.06em; transform:rotate(2deg); }
+.ticket-icon{
+  width:46px; height:46px; border-radius:8px; background: var(--asphalt);
+  display:flex; align-items:center; justify-content:center; color: var(--signal); font-size:18px; margin-bottom:16px;
+}
+.ticket h4{ font-size:16px; text-transform:none; letter-spacing:0; margin-bottom:8px; color:var(--ink); }
+.ticket p{ font-size:13.5px; color:#5b5642; line-height:1.55; margin-bottom:16px; }
+.ticket-foot{ display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #B9A97A; padding-top:12px; }
+.ticket-price{ font-family:var(--font-mono); font-weight:700; font-size:15px; color:var(--ink); }
+.ticket-link{ font-size:12px; font-weight:700; color: var(--signal-dark); text-transform:uppercase; letter-spacing:0.05em; }
+.ticket-link i{ margin-left:4px; transition: transform .2s ease; }
+.ticket:hover .ticket-link i{ transform: translateX(3px); }
+
+/* ---------- Pricing ---------- */
+.pricing-section{ background:#fff; }
+.price-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:24px; }
+@media (max-width: 900px){ .price-grid{ grid-template-columns:1fr; max-width:440px; margin:0 auto;} }
+.price-ticket{
+  background: var(--asphalt); color:#fff; border-radius:10px; padding: 34px 30px; position:relative; overflow:hidden;
+  border:1px solid rgba(255,255,255,0.06);
+}
+.price-ticket.featured{ background: linear-gradient(165deg, #1D2025, #14161A); border-color: var(--signal); }
+.price-ticket .badge-feat{
+  position:absolute; top:0; right:0; background:var(--signal); color:#14161A; font-family:var(--font-mono);
+  font-size:11px; font-weight:700; padding:6px 14px; border-radius:0 0 0 8px; letter-spacing:0.05em;
+}
+.price-ticket .plan-name{ font-family:var(--font-display); font-size:20px; color:#fff; margin-bottom:6px; }
+.price-ticket .plan-desc{ font-size:13.5px; color:var(--chrome); margin-bottom:22px; }
+.price-ticket .plan-price{ font-family:var(--font-mono); font-size:2.6rem; font-weight:700; color:#fff; line-height:1; }
+.price-ticket .plan-price span{ font-size:14px; color:var(--chrome); font-weight:400; }
+.price-list{ list-style:none; padding:0; margin:26px 0 30px; }
+.price-list li{ display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--chrome); padding:8px 0; border-top:1px dashed rgba(255,255,255,0.12); }
+.price-list li:first-child{ border-top:none; }
+.price-list i{ color: var(--gauge-green); font-size:12px; }
+.price-ticket .btn-signal, .price-ticket .btn-outline-light2{ width:100%; justify-content:center; }
+
+/* ---------- Testimonials ---------- */
+.testi-section{ background: var(--paper); }
+.testi-track{ display:grid; grid-template-columns: repeat(3,1fr); gap:22px; }
+@media (max-width: 900px){ .testi-track{ grid-template-columns:1fr; max-width:520px; margin:0 auto;} }
+.testi-card{
+  background:#fff; border-radius:8px; padding:26px 24px; box-shadow: 0 10px 24px rgba(20,22,26,0.06); position:relative;
+}
+.testi-stars{ color:#E0A100; font-size:13px; margin-bottom:14px; }
+.testi-card p{ font-size:14.5px; color:#3d3c37; line-height:1.65; margin-bottom:20px; }
+.testi-person{ display:flex; align-items:center; gap:12px; }
+.testi-avatar{ width:40px; height:40px; border-radius:50%; background: var(--asphalt); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:13px; font-weight:700; }
+.testi-person h5{ font-size:13.5px; margin:0; font-weight:700; }
+.testi-person span{ font-size:12px; color:#807d70; }
+
+/* ---------- FAQ ---------- */
+.faq-section{ background:#fff; }
+.faq-wrap{ max-width:800px; margin:0 auto; }
+.faq-item{ border-bottom:1px solid #E7E3D8; }
+.faq-q{
+  display:flex; justify-content:space-between; align-items:center; padding:22px 4px; cursor:pointer; font-weight:600; font-size:15.5px; color:var(--ink);
+}
+.faq-q i{ color:var(--signal-dark); transition: transform .25s ease; }
+.faq-item.open .faq-q i{ transform: rotate(45deg); }
+.faq-a{ max-height:0; overflow:hidden; transition: max-height .3s ease; }
+.faq-item.open .faq-a{ max-height:200px; }
+.faq-a p{ padding:0 4px 22px; color:#5b594f; font-size:14.5px; line-height:1.6; margin:0; }
+
+/* ---------- Contact ---------- */
+.contact-section{ background: var(--asphalt); color:#fff; }
+.contact-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:50px; }
+@media (max-width: 900px){ .contact-grid{ grid-template-columns:1fr; } }
+.contact-item{ display:flex; gap:16px; margin-bottom:24px; }
+.contact-icon{ width:42px;height:42px;border-radius:8px; background:var(--asphalt-3); display:flex; align-items:center; justify-content:center; color:var(--signal); flex-shrink:0; }
+.contact-item h5{ font-size:14px; margin:0 0 4px; color:#fff; }
+.contact-item p{ font-size:13.5px; color:var(--chrome); margin:0; }
+.map-frame{ border-radius:10px; overflow:hidden; height:220px; background: var(--asphalt-2); border:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; color:var(--chrome); font-size:13px; margin-top:10px;}
+.form-control-dark{
+  background: var(--asphalt-2); border:1px solid rgba(255,255,255,0.1); color:#fff; border-radius:6px; padding:13px 16px; font-size:14px; width:100%; margin-bottom:14px;
+}
+.form-control-dark::placeholder{ color:#7d838d; }
+.form-control-dark:focus{ outline:none; border-color:var(--signal); background: var(--asphalt-3); }
+textarea.form-control-dark{ resize:vertical; min-height:110px; }
+
+/* ---------- Footer ---------- */
+.footer{ background: #0F1013; color:var(--chrome); padding:64px 0 24px; }
+.footer-grid{ display:grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap:40px; margin-bottom:48px; }
+@media (max-width: 900px){ .footer-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 560px){ .footer-grid{ grid-template-columns: 1fr; } }
+.footer h5{ color:#fff; font-size:13px; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:18px; font-family:var(--font-display); }
+.footer ul{ list-style:none; padding:0; margin:0; }
+.footer ul li{ margin-bottom:11px; }
+.footer ul a{ color:var(--chrome); font-size:13.5px; }
+.footer ul a:hover{ color:#fff; }
+.footer p{ font-size:13.5px; line-height:1.65; color:var(--chrome); }
+.newsletter-form{ display:flex; gap:0; margin-top:14px; }
+.newsletter-form input{ flex:1; background:var(--asphalt-2); border:1px solid rgba(255,255,255,0.1); border-right:none; color:#fff; padding:11px 14px; border-radius:6px 0 0 6px; font-size:13.5px; }
+.newsletter-form input::placeholder{ color:#7d838d; }
+.newsletter-form button{ background:var(--signal); border:none; color:#14161A; padding:0 16px; border-radius:0 6px 6px 0; font-weight:700; }
+.social-row{ display:flex; gap:10px; margin-top:18px; }
+.social-row a{ width:36px;height:36px;border-radius:50%; border:1px solid rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; transition: all .2s ease; }
+.social-row a:hover{ background:var(--signal); border-color:var(--signal); color:#14161A; }
+.footer-bottom{ border-top:1px solid rgba(255,255,255,0.08); padding-top:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12.5px; color:#7d838d; }
+.footer-bottom a{ color:#7d838d; }
+.footer-bottom a:hover{ color:#fff; }
+
+/* Focus visibility */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+  outline: 2px solid var(--signal); outline-offset: 2px;
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="navbar-custom">
+  <div class="container-xl">
+    <a href="#" class="brand">
+      <span class="brand-mark">T&amp;</span>
+      <span class="brand-name">TORQUE<span>&amp;CO.</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#login" class="btn-ghost-light">Log In</a>
+      <a href="#book" class="btn-signal">Book Service <i class="fa-solid fa-arrow-right"></i></a>
+      <button class="navbar-toggler-custom" id="mobileToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero tread-texture" id="home">
+  <div class="container-xl">
+    <div class="hero-grid">
+      <div data-aos="fade-up">
+        <div class="eyebrow">Now booking · Same-week appointments</div>
+        <h1>Your car deserves a mechanic<br><em>who shows their work.</em></h1>
+        <p class="hero-sub">Track every appointment, part, and price from booking to pickup. Torque &amp; Co. runs a real shop — with a dashboard that keeps you in the loop the whole time.</p>
+        <div class="hero-actions">
+          <a href="#book" class="btn-signal">Book an Appointment <i class="fa-solid fa-wrench"></i></a>
+          <a href="#services" class="btn-outline-light2">Explore Services</a>
+        </div>
+        <div class="dial-strip">
+          <div class="dial">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#3A3F47" stroke-width="4"/><circle cx="32" cy="32" r="27" fill="none" stroke="#FF5A1F" stroke-width="4" stroke-dasharray="127 170" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+            <div><div class="dial-val">12,400+</div><div class="dial-label">Cars serviced</div></div>
+          </div>
+          <div class="dial">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#3A3F47" stroke-width="4"/><circle cx="32" cy="32" r="27" fill="none" stroke="#FF5A1F" stroke-width="4" stroke-dasharray="153 170" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+            <div><div class="dial-val">4.9 / 5</div><div class="dial-label">Avg. rating</div></div>
+          </div>
+          <div class="dial">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#3A3F47" stroke-width="4"/><circle cx="32" cy="32" r="27" fill="none" stroke="#FF5A1F" stroke-width="4" stroke-dasharray="110 170" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+            <div><div class="dial-val">18 yrs</div><div class="dial-label">In business</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-aos="fade-left" data-aos-delay="150">
+        <div class="gauge-wrap">
+          <div class="gauge-card">
+            <div class="gauge-card-head">
+              <span class="mono">JOB #TC-4471</span>
+              <span class="status-live">In progress</span>
+            </div>
+            <svg viewBox="0 0 420 260" width="100%">
+              <path d="M 60 210 A 150 150 0 1 1 360 210" fill="none" stroke="#2b2f36" stroke-width="18" stroke-linecap="round"/>
+              <path d="M 60 210 A 150 150 0 0 1 210 60" fill="none" stroke="#2F9E68" stroke-width="18" stroke-linecap="round"/>
+              <path d="M 210 60 A 150 150 0 0 1 300 96" fill="none" stroke="#E0A100" stroke-width="18" stroke-linecap="round"/>
+              <path d="M 300 96 A 150 150 0 0 1 360 210" fill="none" stroke="#FF5A1F" stroke-width="18" stroke-linecap="round"/>
+              <g class="big-needle">
+                <line x1="210" y1="210" x2="210" y2="90" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="210" cy="210" r="10" fill="#fff"/>
+                <circle cx="210" cy="210" r="4" fill="#14161A"/>
+              </g>
+            </svg>
+            <div class="gauge-readout">
+              <div class="val">Brake service — <b>72% complete</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="about-section section-pad" id="about">
+  <div class="container-xl">
+    <div class="about-grid">
+      <div data-aos="fade-right">
+        <div class="about-photo">
+          <div>
+            <div class="tag">SINCE 2007</div>
+            <div class="big">Family-run.<br>Factory-trained.</div>
+          </div>
+        </div>
+      </div>
+      <div data-aos="fade-left">
+        <div class="eyebrow">Why choose us</div>
+        <h2 style="font-size:2.1rem; margin-bottom:8px; color:var(--ink);">Straight talk, fair prices, real mechanics.</h2>
+        <p style="color:#5b594f; margin-bottom:8px;">No upsells you didn't ask for. Every job comes with photos, a parts breakdown, and a technician you can actually talk to.</p>
+
+        <div class="why-item"><div class="why-num">01</div><div><h4>Certified technicians</h4><p>ASE-certified staff with an average of 9 years on the floor.</p></div></div>
+        <div class="why-item"><div class="why-num">02</div><div><h4>Transparent invoicing</h4><p>Line-item pricing before any work starts — no surprise fees.</p></div></div>
+        <div class="why-item"><div class="why-num">03</div><div><h4>Live job tracking</h4><p>Follow your car's status from check-in to keys-back.</p></div></div>
+        <div class="why-item"><div class="why-num">04</div><div><h4>12-month warranty</h4><p>Every repair is backed for a full year, parts and labor.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SERVICES ===================== -->
+<section class="services-section section-pad" id="services">
+  <div class="container-xl">
+    <div class="section-head" data-aos="fade-up">
+      <div class="eyebrow">Our services</div>
+      <h2>Book any of these in under two minutes</h2>
+      <p>Every ticket below shows the standard turnaround and starting price — pick one and we'll ask for your car's details next.</p>
+    </div>
+
+    <div class="ticket-grid">
+      <div class="ticket" data-aos="fade-up" data-aos-delay="0">
+        <div class="ticket-num">#OC-01</div>
+        <div class="ticket-icon"><i class="fa-solid fa-oil-can"></i></div>
+        <h4>Oil Change</h4>
+        <p>Full synthetic or conventional, filter included. In and out in 30 minutes.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $49</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="ticket" data-aos="fade-up" data-aos-delay="50">
+        <div class="ticket-num">#EN-02</div>
+        <div class="ticket-icon"><i class="fa-solid fa-gears"></i></div>
+        <h4>Engine Repair</h4>
+        <p>Diagnostics-first approach — you approve the fix before we start.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $180</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="ticket" data-aos="fade-up" data-aos-delay="100">
+        <div class="ticket-num">#BT-03</div>
+        <div class="ticket-icon"><i class="fa-solid fa-car-battery"></i></div>
+        <h4>Battery Replacement</h4>
+        <p>Free load test, then swap with a warrantied battery on the spot.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $110</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="ticket" data-aos="fade-up" data-aos-delay="150">
+        <div class="ticket-num">#BR-04</div>
+        <div class="ticket-icon"><i class="fa-solid fa-circle-stop"></i></div>
+        <h4>Brake Service</h4>
+        <p>Pads, rotors, and fluid check — with a torque-spec printout on request.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $129</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="ticket" data-aos="fade-up" data-aos-delay="0">
+        <div class="ticket-num">#WA-05</div>
+        <div class="ticket-icon"><i class="fa-solid fa-arrows-left-right-to-line"></i></div>
+        <h4>Wheel Alignment</h4>
+        <p>Computerized 4-wheel alignment with a before/after readout.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $89</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="ticket" data-aos="fade-up" data-aos-delay="50">
+        <div class="ticket-num">#CW-06</div>
+        <div class="ticket-icon"><i class="fa-solid fa-soap"></i></div>
+        <h4>Car Wash &amp; Detail</h4>
+        <p>Interior vacuum, exterior wash, and tire shine — while you wait.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $35</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="ticket" data-aos="fade-up" data-aos-delay="100">
+        <div class="ticket-num">#DG-07</div>
+        <div class="ticket-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+        <h4>Diagnostics</h4>
+        <p>Full OBD-II scan with a written report of every code found.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $59</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="ticket" data-aos="fade-up" data-aos-delay="150">
+        <div class="ticket-num">#AC-08</div>
+        <div class="ticket-icon"><i class="fa-solid fa-wind"></i></div>
+        <h4>AC Repair</h4>
+        <p>Refrigerant recharge, leak test, and compressor check.</p>
+        <div class="ticket-foot"><span class="ticket-price">from $99</span><a href="#book" class="ticket-link">Book <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PRICING ===================== -->
+<section class="pricing-section section-pad" id="pricing">
+  <div class="container-xl">
+    <div class="section-head" data-aos="fade-up">
+      <div class="eyebrow">Membership plans</div>
+      <h2>Maintenance plans for every driver</h2>
+      <p>Pay per visit, or lock in a plan and skip the line for routine service.</p>
+    </div>
+
+    <div class="price-grid">
+      <div class="price-ticket" data-aos="fade-up">
+        <div class="plan-name">Pay As You Go</div>
+        <div class="plan-desc">For occasional visits, no commitment.</div>
+        <div class="plan-price">$0<span>/mo</span></div>
+        <ul class="price-list">
+          <li><i class="fa-solid fa-check"></i>Standard booking window</li>
+          <li><i class="fa-solid fa-check"></i>Itemized invoices</li>
+          <li><i class="fa-solid fa-check"></i>12-month repair warranty</li>
+        </ul>
+        <a href="#book" class="btn-outline-light2">Get Started</a>
+      </div>
+
+      <div class="price-ticket featured" data-aos="fade-up" data-aos-delay="100">
+        <div class="badge-feat">MOST POPULAR</div>
+        <div class="plan-name">Road Ready</div>
+        <div class="plan-desc">For drivers who service twice a year.</div>
+        <div class="plan-price">$14<span>/mo</span></div>
+        <ul class="price-list">
+          <li><i class="fa-solid fa-check"></i>Priority booking slots</li>
+          <li><i class="fa-solid fa-check"></i>1 free oil change / year</li>
+          <li><i class="fa-solid fa-check"></i>10% off all labor</li>
+          <li><i class="fa-solid fa-check"></i>24-month repair warranty</li>
+        </ul>
+        <a href="#book" class="btn-signal">Get Started</a>
+      </div>
+
+      <div class="price-ticket" data-aos="fade-up" data-aos-delay="200">
+        <div class="plan-name">Fleet &amp; Family</div>
+        <div class="plan-desc">For 3+ vehicles under one account.</div>
+        <div class="plan-price">$39<span>/mo</span></div>
+        <ul class="price-list">
+          <li><i class="fa-solid fa-check"></i>Everything in Road Ready</li>
+          <li><i class="fa-solid fa-check"></i>Up to 5 vehicles tracked</li>
+          <li><i class="fa-solid fa-check"></i>Dedicated account manager</li>
+        </ul>
+        <a href="#book" class="btn-outline-light2">Get Started</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section class="testi-section section-pad" id="testimonials">
+  <div class="container-xl">
+    <div class="section-head" data-aos="fade-up">
+      <div class="eyebrow">Customer reviews</div>
+      <h2>What drivers are saying</h2>
+    </div>
+
+    <div class="testi-track">
+      <div class="testi-card" data-aos="fade-up">
+        <div class="testi-stars">★★★★★</div>
+        <p>They sent photos of the worn brake pads before calling to ask if I wanted them replaced. First shop that's ever done that.</p>
+        <div class="testi-person"><div class="testi-avatar">MK</div><div><h5>Maria K.</h5><span>Honda Civic, 2019</span></div></div>
+      </div>
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="testi-stars">★★★★★</div>
+        <p>Booked online, dropped off, got a text when it was done. The dashboard showed exactly where my car was in the queue.</p>
+        <div class="testi-person"><div class="testi-avatar">DT</div><div><h5>David T.</h5><span>Ford F-150, 2021</span></div></div>
+      </div>
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="testi-stars">★★★★★</div>
+        <p>Fair pricing and they didn't try to sell me services I didn't need. Been coming here for three years now.</p>
+        <div class="testi-person"><div class="testi-avatar">SL</div><div><h5>Sarah L.</h5><span>Toyota RAV4, 2018</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section class="faq-section section-pad" id="faq">
+  <div class="container-xl">
+    <div class="section-head" data-aos="fade-up">
+      <div class="eyebrow">FAQ</div>
+      <h2>Common questions</h2>
+    </div>
+
+    <div class="faq-wrap" data-aos="fade-up">
+      <div class="faq-item open">
+        <div class="faq-q">How do I book an appointment? <i class="fa-solid fa-plus"></i></div>
+        <div class="faq-a"><p>Use the "Book Service" button, pick a service and time slot, and add your vehicle details. You'll get a confirmation email right away.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I cancel or reschedule? <i class="fa-solid fa-plus"></i></div>
+        <div class="faq-a"><p>Yes — from your dashboard, up to 4 hours before your appointment, at no charge.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do you offer loaner vehicles? <i class="fa-solid fa-plus"></i></div>
+        <div class="faq-a"><p>Loaner cars are available for repairs over 4 hours — request one when booking.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What payment methods do you accept? <i class="fa-solid fa-plus"></i></div>
+        <div class="faq-a"><p>All major cards, Apple Pay, and financing through our checkout for repairs over $200.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section class="contact-section section-pad" id="contact">
+  <div class="container-xl">
+    <div class="contact-grid">
+      <div data-aos="fade-right">
+        <div class="eyebrow">Get in touch</div>
+        <h2 style="color:#fff; font-size:2rem; margin-bottom:24px;">Questions before you book?</h2>
+
+        <div class="contact-item">
+          <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div><h5>Shop address</h5><p>4820 Industrial Pkwy, Bay 12, Springfield</p></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+          <div><h5>Call the shop</h5><p>(555) 019-4471 — Mon–Sat, 7am–6pm</p></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div><h5>Email</h5><p>service@torqueandco.example</p></div>
+        </div>
+
+        <div class="map-frame"><i class="fa-solid fa-map me-2"></i>&nbsp;Map preview</div>
+      </div>
+
+      <div data-aos="fade-left">
+        <form id="contactForm">
+          <input class="form-control-dark" type="text" placeholder="Full name" required>
+          <input class="form-control-dark" type="email" placeholder="Email address" required>
+          <input class="form-control-dark" type="tel" placeholder="Phone number">
+          <textarea class="form-control-dark" placeholder="What do you need help with?"></textarea>
+          <button type="submit" class="btn-signal" style="width:100%; justify-content:center; border:none;">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="container-xl">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:14px;">
+          <span class="brand-mark">T&amp;</span>
+          <span class="brand-name">TORQUE<span>&amp;CO.</span></span>
+        </div>
+        <p>Full-service auto repair, run by mechanics who explain what they're doing and why.</p>
+        <div class="social-row">
+          <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#contact">Careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Account</h5>
+        <ul>
+          <li><a href="#login">Log In</a></li>
+          <li><a href="#register">Register</a></li>
+          <li><a href="#book">Book Service</a></li>
+          <li><a href="#">Track a Repair</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Stay in the loop</h5>
+        <p>Service reminders and seasonal tips — one email a month, no spam.</p>
+        <form class="newsletter-form">
+          <input type="email" placeholder="you@email.com">
+          <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Torque &amp; Co. All rights reserved.</span>
+      <span><a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms of Service</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.1/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.7/sweetalert2.all.min.js"></script>
+<script>
+  AOS.init({ duration: 650, once: true, offset: 60 });
+
+  // Sticky navbar compact on scroll
+  const nav = document.querySelector('.navbar-custom');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) nav.style.padding = '0';
+    else nav.style.padding = '';
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Booking CTA feedback
+  document.querySelectorAll('a[href="#book"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Booking flow coming next',
+          text: 'This will open the full appointment form once the booking page is wired up.',
+          icon: 'info',
+          confirmButtonColor: '#FF5A1F'
+        });
+      }
+    });
+  });
+
+  // Contact form
+  const cf = document.getElementById('contactForm');
+  if (cf) {
+    cf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Message sent',
+          text: "We'll get back to you within one business day.",
+          icon: 'success',
+          confirmButtonColor: '#FF5A1F'
+        });
+      }
+      cf.reset();
+    });
+  }
+</script>
+</body>
+</html>

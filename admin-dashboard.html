@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Torque &amp; Co.</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+<style>
+:root{
+  --asphalt: #14161A;
+  --asphalt-2: #1D2025;
+  --asphalt-3: #24282F;
+  --steel: #3A3F47;
+  --chrome: #B8BEC6;
+  --paper: #EFE9DA;
+  --paper-2: #F7F4EC;
+  --manila: #E7DAB8;
+  --signal: #FF5A1F;
+  --signal-dark: #E24A14;
+  --gauge-green: #2F9E68;
+  --amber: #E0A100;
+  --danger: #D6432F;
+  --ink: #14161A;
+  --font-display: 'Oswald', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+*{ box-sizing:border-box; }
+body{ font-family: var(--font-body); margin:0; color: var(--ink); background: var(--paper-2); }
+h1,h2,h3,h4,.display{ font-family: var(--font-display); text-transform:uppercase; letter-spacing:0.02em; font-weight:700; margin:0; }
+.mono{ font-family: var(--font-mono); }
+a{ text-decoration:none; color:inherit; }
+button{ font-family: var(--font-body); cursor:pointer; }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; } }
+
+.app{ display:grid; grid-template-columns: 260px 1fr; min-height:100vh; }
+@media (max-width: 900px){ .app{ grid-template-columns: 1fr; } }
+
+/* ---------- Sidebar ---------- */
+.sidebar{ background: var(--asphalt); color:#fff; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; padding: 26px 18px; }
+@media (max-width: 900px){
+  .sidebar{ position:fixed; z-index:1000; left:0; top:0; width:260px; transform:translateX(-100%); transition: transform .25s ease; }
+  .sidebar.open{ transform:translateX(0); }
+}
+.brand{ display:flex; align-items:center; gap:10px; padding: 4px 10px 22px; }
+.brand-mark{ width:34px;height:34px;border-radius:6px;background:var(--signal); display:flex;align-items:center;justify-content:center;color:#14161A;font-family:var(--font-mono);font-weight:700;font-size:14px; transform: rotate(-6deg); }
+.brand-name{ font-family: var(--font-display); font-size:17px; letter-spacing:0.04em; color:#fff; }
+.brand-name span{ color: var(--signal); }
+.admin-tag{ font-family:var(--font-mono); font-size:9.5px; color: var(--signal); background:rgba(255,90,31,0.12); padding:2px 8px; border-radius:10px; letter-spacing:0.08em; margin-left:auto; }
+
+.side-label{ font-family:var(--font-mono); font-size:10.5px; color:#6f7580; letter-spacing:0.1em; text-transform:uppercase; padding:14px 10px 8px; }
+.side-nav{ list-style:none; padding:0; margin:0; }
+.side-nav li a{ display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:6px; font-size:14px; color:var(--chrome); font-weight:500; margin-bottom:2px; transition: all .15s ease; position:relative; }
+.side-nav li a i{ width:18px; text-align:center; font-size:14px; }
+.side-nav li a:hover{ background: var(--asphalt-2); color:#fff; }
+.side-nav li a.active{ background: var(--asphalt-2); color:#fff; }
+.side-nav li a.active::before{ content:''; position:absolute; left:-18px; top:0; bottom:0; width:3px; background:var(--signal); border-radius:0 3px 3px 0; }
+.side-nav li a .badge-count{ margin-left:auto; background: var(--signal); color:#14161A; font-family:var(--font-mono); font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:10px; }
+
+.sidebar-foot{ margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08); }
+.mini-profile{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; }
+.mini-avatar{ width:36px;height:36px;border-radius:50%; background:var(--signal); color:#14161A; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:13px; flex-shrink:0; }
+.mini-profile h5{ font-size:13px; margin:0; color:#fff; font-weight:600; text-transform:none; letter-spacing:0; }
+.mini-profile span{ font-size:11.5px; color:var(--chrome); }
+.logout-link{ display:flex; align-items:center; gap:10px; padding:11px 10px; font-size:13.5px; color:var(--chrome); margin-top:6px; }
+.logout-link:hover{ color:#fff; }
+
+/* ---------- Main ---------- */
+.main{ padding: 26px 32px 60px; }
+@media (max-width: 600px){ .main{ padding: 20px 16px 48px; } }
+.topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; gap:16px; flex-wrap:wrap; }
+.topbar-left{ display:flex; align-items:center; gap:14px; }
+.mobile-toggle{ display:none; background:var(--asphalt); color:#fff; border:none; width:38px;height:38px;border-radius:6px; }
+@media (max-width: 900px){ .mobile-toggle{ display:flex; align-items:center; justify-content:center; } }
+.topbar h1{ font-size:1.5rem; color:var(--ink); }
+.topbar .sub{ font-size:13px; color:#7a7768; font-family:var(--font-body); text-transform:none; letter-spacing:0; margin-top:2px; }
+.topbar-right{ display:flex; align-items:center; gap:10px; }
+.btn-signal{ background: var(--signal); color:#14161A; font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.05em; padding:10px 16px; border-radius:6px; border:1px solid var(--signal); transition: all .2s ease; display:inline-flex; align-items:center; gap:7px; }
+.btn-signal:hover{ background:var(--signal-dark); border-color:var(--signal-dark); color:#fff; }
+.btn-outline{ border:1.5px solid #C9BA8E; color:#5b5642; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.05em; padding:9px 14px; border-radius:6px; background:#fff; display:inline-flex; align-items:center; gap:7px; }
+.btn-outline:hover{ border-color:var(--ink); color:var(--ink); }
+
+.tab-panel{ display:none; }
+.tab-panel.active{ display:block; }
+
+/* ---------- Stat cards ---------- */
+.stat-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; margin-bottom:22px; }
+@media (max-width: 991px){ .stat-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 500px){ .stat-grid{ grid-template-columns: 1fr; } }
+.stat-card{ background:#fff; border-radius:10px; padding:18px 20px; border:1px solid #E9E2CB; }
+.stat-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.stat-icon{ width:38px;height:38px; border-radius:8px; background:var(--asphalt); color:var(--signal); display:flex; align-items:center; justify-content:center; font-size:15px; }
+.stat-trend{ font-family:var(--font-mono); font-size:11px; font-weight:700; }
+.trend-up{ color:var(--gauge-green); } .trend-down{ color:var(--danger); }
+.stat-val{ font-family:var(--font-mono); font-size:1.7rem; font-weight:700; color:var(--ink); line-height:1; }
+.stat-label{ font-size:11.5px; color:#8a8672; text-transform:uppercase; letter-spacing:0.06em; margin-top:6px; }
+
+/* Panels + charts */
+.content-grid{ display:grid; grid-template-columns: 1.5fr 1fr; gap:20px; align-items:start; margin-bottom:20px; }
+@media (max-width: 991px){ .content-grid{ grid-template-columns: 1fr; } }
+.panel{ background:#fff; border-radius:10px; border:1px solid #E9E2CB; padding:22px 22px 18px; margin-bottom:20px; }
+.panel-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+.panel-head h3{ font-size:1.05rem; color:var(--ink); }
+.panel-head a{ font-size:12px; font-weight:700; color:var(--signal-dark); text-transform:uppercase; letter-spacing:0.05em; }
+.panel-tools{ display:flex; gap:8px; }
+
+/* Job/booking row */
+.job-row{ display:flex; align-items:center; gap:14px; padding:13px 0; border-top:1px dashed #E2DBC5; flex-wrap:wrap; }
+.job-row:first-child{ border-top:none; }
+.job-icon{ width:40px;height:40px;border-radius:8px; background:var(--asphalt); color:var(--signal); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.job-info{ flex:1; min-width:140px; }
+.job-info h5{ font-size:13.5px; font-weight:600; margin:0 0 2px; text-transform:none; letter-spacing:0; }
+.job-info span{ font-size:12px; color:#8a8672; }
+.status-chip{ font-family:var(--font-mono); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:5px 10px; border-radius:20px; white-space:nowrap; }
+.status-confirmed{ background:rgba(47,158,104,0.12); color:var(--gauge-green); }
+.status-pending{ background:rgba(224,161,0,0.14); color:#8a6400; }
+.status-progress{ background:rgba(255,90,31,0.12); color:var(--signal-dark); }
+.status-done{ background:#EEE9DC; color:#7a7768; }
+.status-rejected{ background:rgba(214,67,47,0.1); color:var(--danger); }
+.row-actions{ display:flex; gap:6px; }
+
+/* Table */
+.table-wrap{ overflow-x:auto; }
+.data-table{ width:100%; border-collapse:collapse; font-size:13.5px; min-width:560px; }
+.data-table th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:#8a8672; padding:10px 12px; border-bottom:2px solid #E9E2CB; white-space:nowrap; }
+.data-table td{ padding:14px 12px; border-bottom:1px solid #F0EBDC; color:#3d3c37; }
+.data-table tr:last-child td{ border-bottom:none; }
+.icon-btn{ width:30px;height:30px; border-radius:6px; border:1px solid #E2DBC5; background:#fff; display:inline-flex; align-items:center; justify-content:center; color:#5b5642; font-size:12px; }
+.icon-btn:hover{ border-color:var(--signal); color:var(--signal-dark); }
+.icon-btn.danger:hover{ border-color:var(--danger); color:var(--danger); }
+.icon-btn.approve:hover{ border-color:var(--gauge-green); color:var(--gauge-green); }
+.person-cell{ display:flex; align-items:center; gap:10px; }
+.person-avatar{ width:30px;height:30px;border-radius:50%; background:var(--asphalt); color:var(--signal); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:11px; font-weight:700; flex-shrink:0; }
+.search-input{ position:relative; }
+.search-input input{ padding:9px 12px 9px 34px; border:1.5px solid #E2DBC5; border-radius:6px; font-size:13px; background:#fff; width:220px; }
+.search-input i{ position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#8a8672; font-size:12px; }
+
+/* Service manage cards */
+.svc-manage-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+@media (max-width: 700px){ .svc-manage-grid{ grid-template-columns:1fr; } }
+.svc-manage-card{ display:flex; align-items:center; gap:14px; border:1px solid #E9E2CB; border-radius:8px; padding:14px; }
+.svc-manage-icon{ width:42px;height:42px;border-radius:8px; background:var(--asphalt); color:var(--signal); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.svc-manage-card h5{ font-size:13.5px; font-weight:600; text-transform:none; letter-spacing:0; margin:0 0 2px; }
+.svc-manage-card span{ font-size:12px; color:#8a8672; }
+.svc-manage-price{ margin-left:auto; font-family:var(--font-mono); font-weight:700; font-size:14px; }
+
+a:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--signal); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">T&amp;</span>
+      <span class="brand-name">TORQUE<span>&amp;CO.</span></span>
+      <span class="admin-tag">ADMIN</span>
+    </a>
+
+    <div class="side-label">Overview</div>
+    <ul class="side-nav">
+      <li><a href="#" class="active" data-tab="overview"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+      <li><a href="#" data-tab="bookings"><i class="fa-solid fa-calendar-check"></i> Appointments <span class="badge-count">3</span></a></li>
+      <li><a href="#" data-tab="reports"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
+    </ul>
+
+    <div class="side-label">Manage</div>
+    <ul class="side-nav">
+      <li><a href="#" data-tab="customers"><i class="fa-solid fa-users"></i> Customers</a></li>
+      <li><a href="#" data-tab="employees"><i class="fa-solid fa-user-tie"></i> Employees</a></li>
+      <li><a href="#" data-tab="services"><i class="fa-solid fa-screwdriver-wrench"></i> Services</a></li>
+      <li><a href="#" data-tab="vehicles"><i class="fa-solid fa-car"></i> Vehicles</a></li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <div class="mini-profile">
+        <div class="mini-avatar">AD</div>
+        <div><h5>Alex Duran</h5><span>Administrator</span></div>
+      </div>
+      <a href="index.html" class="logout-link"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</a>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" id="mobileToggle"><i class="fa-solid fa-bars"></i></button>
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <div class="sub" id="pageSub">Shop performance at a glance.</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-outline" id="exportPdf"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+        <button class="btn-outline" id="exportExcel"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+      </div>
+    </div>
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div><span class="stat-trend trend-up"><i class="fa-solid fa-arrow-up"></i> 12%</span></div>
+          <div class="stat-val">$18,420</div><div class="stat-label">Revenue this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div><span class="stat-trend trend-up"><i class="fa-solid fa-arrow-up"></i> 8%</span></div>
+          <div class="stat-val">146</div><div class="stat-label">Bookings this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-users"></i></div><span class="stat-trend trend-up"><i class="fa-solid fa-arrow-up"></i> 5%</span></div>
+          <div class="stat-val">892</div><div class="stat-label">Total customers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><i class="fa-solid fa-star"></i></div><span class="stat-trend trend-down"><i class="fa-solid fa-arrow-down"></i> 0.1</span></div>
+          <div class="stat-val">4.8</div><div class="stat-label">Avg. rating</div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Revenue, last 6 months</h3></div>
+          <canvas id="revenueChart" height="130"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Bookings by service</h3></div>
+          <canvas id="bookingsChart" height="130"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Bookings awaiting review</h3><a href="#" data-tab-link="bookings">View all</a></div>
+        <div class="job-row">
+          <div class="job-icon"><i class="fa-solid fa-oil-can"></i></div>
+          <div class="job-info"><h5>Oil Change — Priya Nair</h5><span>Toyota Corolla · Jul 20, 2026 · 9:00 AM</span></div>
+          <span class="status-chip status-pending">Pending</span>
+          <div class="row-actions"><button class="icon-btn approve"><i class="fa-solid fa-check"></i></button><button class="icon-btn danger"><i class="fa-solid fa-xmark"></i></button></div>
+        </div>
+        <div class="job-row">
+          <div class="job-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+          <div class="job-info"><h5>Diagnostics — Sam Osei</h5><span>Mazda 3 · Jul 21, 2026 · 11:15 AM</span></div>
+          <span class="status-chip status-pending">Pending</span>
+          <div class="row-actions"><button class="icon-btn approve"><i class="fa-solid fa-check"></i></button><button class="icon-btn danger"><i class="fa-solid fa-xmark"></i></button></div>
+        </div>
+        <div class="job-row">
+          <div class="job-icon"><i class="fa-solid fa-wind"></i></div>
+          <div class="job-info"><h5>AC Repair — Linda Choi</h5><span>Kia Sportage · Jul 21, 2026 · 3:30 PM</span></div>
+          <span class="status-chip status-pending">Pending</span>
+          <div class="row-actions"><button class="icon-btn approve"><i class="fa-solid fa-check"></i></button><button class="icon-btn danger"><i class="fa-solid fa-xmark"></i></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APPOINTMENTS / BOOKINGS ============ -->
+    <section class="tab-panel" id="tab-bookings">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>All Appointments</h3>
+          <div class="search-input"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search bookings..."></div>
+        </div>
+        <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Customer</th><th>Service</th><th>Vehicle</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="person-cell"><div class="person-avatar">PN</div>Priya Nair</div></td><td>Oil Change</td><td>Toyota Corolla</td><td>Jul 20, 2026</td>
+              <td><span class="status-chip status-pending">Pending</span></td>
+              <td><div class="row-actions"><button class="icon-btn approve"><i class="fa-solid fa-check"></i></button><button class="icon-btn danger"><i class="fa-solid fa-xmark"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">SO</div>Sam Osei</div></td><td>Diagnostics</td><td>Mazda 3</td><td>Jul 21, 2026</td>
+              <td><span class="status-chip status-pending">Pending</span></td>
+              <td><div class="row-actions"><button class="icon-btn approve"><i class="fa-solid fa-check"></i></button><button class="icon-btn danger"><i class="fa-solid fa-xmark"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">MK</div>Maria K.</div></td><td>Brake Service</td><td>Honda Civic</td><td>Jul 22, 2026</td>
+              <td><span class="status-chip status-confirmed">Confirmed</span></td>
+              <td><div class="row-actions"><button class="icon-btn" title="Mark complete"><i class="fa-solid fa-flag-checkered"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">DT</div>David T.</div></td><td>Wheel Alignment</td><td>Ford F-150</td><td>Jul 18, 2026</td>
+              <td><span class="status-chip status-progress">In Progress</span></td>
+              <td><div class="row-actions"><button class="icon-btn" title="Mark complete"><i class="fa-solid fa-flag-checkered"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">SL</div>Sarah L.</div></td><td>Car Wash</td><td>Toyota RAV4</td><td>Jul 10, 2026</td>
+              <td><span class="status-chip status-done">Completed</span></td>
+              <td><div class="row-actions"><button class="icon-btn" title="View"><i class="fa-solid fa-eye"></i></button></div></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CUSTOMERS ============ -->
+    <section class="tab-panel" id="tab-customers">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Customers</h3>
+          <div class="search-input"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search customers..."></div>
+        </div>
+        <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Vehicles</th><th>Joined</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="person-cell"><div class="person-avatar">MK</div>Maria K.</div></td><td>maria.k@email.com</td><td>(555) 019-2231</td><td>2</td><td>Feb 2024</td>
+              <td><div class="row-actions"><button class="icon-btn"><i class="fa-solid fa-eye"></i></button><button class="icon-btn danger"><i class="fa-solid fa-ban"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">DT</div>David T.</div></td><td>david.t@email.com</td><td>(555) 019-7743</td><td>1</td><td>Nov 2023</td>
+              <td><div class="row-actions"><button class="icon-btn"><i class="fa-solid fa-eye"></i></button><button class="icon-btn danger"><i class="fa-solid fa-ban"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">SL</div>Sarah L.</div></td><td>sarah.l@email.com</td><td>(555) 019-5502</td><td>1</td><td>Aug 2023</td>
+              <td><div class="row-actions"><button class="icon-btn"><i class="fa-solid fa-eye"></i></button><button class="icon-btn danger"><i class="fa-solid fa-ban"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">PN</div>Priya Nair</div></td><td>priya.n@email.com</td><td>(555) 019-3390</td><td>1</td><td>May 2025</td>
+              <td><div class="row-actions"><button class="icon-btn"><i class="fa-solid fa-eye"></i></button><button class="icon-btn danger"><i class="fa-solid fa-ban"></i></button></div></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EMPLOYEES ============ -->
+    <section class="tab-panel" id="tab-employees">
+      <div class="panel">
+        <div class="panel-head"><h3>Employees</h3><button class="btn-signal" id="addEmployeeBtn"><i class="fa-solid fa-plus"></i> Add Employee</button></div>
+        <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Assigned jobs</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="person-cell"><div class="person-avatar">RA</div>R. Alvarez</div></td><td>Senior Technician</td><td>r.alvarez@torque.co</td><td>3 open</td><td><span class="status-chip status-confirmed">Active</span></td>
+              <td><div class="row-actions"><button class="icon-btn"><i class="fa-solid fa-pen"></i></button><button class="icon-btn danger"><i class="fa-solid fa-trash"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">JP</div>J. Park</div></td><td>Technician</td><td>j.park@torque.co</td><td>2 open</td><td><span class="status-chip status-confirmed">Active</span></td>
+              <td><div class="row-actions"><button class="icon-btn"><i class="fa-solid fa-pen"></i></button><button class="icon-btn danger"><i class="fa-solid fa-trash"></i></button></div></td></tr>
+            <tr><td><div class="person-cell"><div class="person-avatar">TW</div>T. Whitfield</div></td><td>Technician</td><td>t.whitfield@torque.co</td><td>1 open</td><td><span class="status-chip status-pending">On leave</span></td>
+              <td><div class="row-actions"><button class="icon-btn"><i class="fa-solid fa-pen"></i></button><button class="icon-btn danger"><i class="fa-solid fa-trash"></i></button></div></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="tab-panel" id="tab-services">
+      <div class="panel">
+        <div class="panel-head"><h3>Services</h3><button class="btn-signal" id="addServiceBtn"><i class="fa-solid fa-plus"></i> Add Service</button></div>
+        <div class="svc-manage-grid">
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-oil-can"></i></div><div><h5>Oil Change</h5><span>30 min</span></div><span class="svc-manage-price">$49</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-gears"></i></div><div><h5>Engine Repair</h5><span>2–4 hrs</span></div><span class="svc-manage-price">$180</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-car-battery"></i></div><div><h5>Battery Replacement</h5><span>20 min</span></div><span class="svc-manage-price">$110</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-circle-stop"></i></div><div><h5>Brake Service</h5><span>1 hr</span></div><span class="svc-manage-price">$129</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-arrows-left-right-to-line"></i></div><div><h5>Wheel Alignment</h5><span>45 min</span></div><span class="svc-manage-price">$89</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-soap"></i></div><div><h5>Car Wash &amp; Detail</h5><span>25 min</span></div><span class="svc-manage-price">$35</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div><div><h5>Diagnostics</h5><span>40 min</span></div><span class="svc-manage-price">$59</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+          <div class="svc-manage-card"><div class="svc-manage-icon"><i class="fa-solid fa-wind"></i></div><div><h5>AC Repair</h5><span>1 hr</span></div><span class="svc-manage-price">$99</span><button class="icon-btn" style="margin-left:10px;"><i class="fa-solid fa-pen"></i></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VEHICLES ============ -->
+    <section class="tab-panel" id="tab-vehicles">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>All Vehicles on File</h3>
+          <div class="search-input"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Search by plate..."></div>
+        </div>
+        <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Plate</th><th>Vehicle</th><th>Owner</th><th>Mileage</th><th>Last service</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="mono">TRK-4821</td><td>Honda Civic 2019</td><td>Maria K.</td><td>42,300 mi</td><td>Jun 14, 2026</td><td><button class="icon-btn"><i class="fa-solid fa-eye"></i></button></td></tr>
+            <tr><td class="mono">TRK-7790</td><td>Toyota Corolla 2021</td><td>Maria K.</td><td>18,750 mi</td><td>Mar 02, 2026</td><td><button class="icon-btn"><i class="fa-solid fa-eye"></i></button></td></tr>
+            <tr><td class="mono">FRD-1190</td><td>Ford F-150 2021</td><td>David T.</td><td>31,020 mi</td><td>Jul 18, 2026</td><td><button class="icon-btn"><i class="fa-solid fa-eye"></i></button></td></tr>
+            <tr><td class="mono">RAV-8842</td><td>Toyota RAV4 2018</td><td>Sarah L.</td><td>55,610 mi</td><td>Jul 10, 2026</td><td><button class="icon-btn"><i class="fa-solid fa-eye"></i></button></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REPORTS ============ -->
+    <section class="tab-panel" id="tab-reports">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val">$142,860</div><div class="stat-label">Revenue, year to date</div></div>
+        <div class="stat-card"><div class="stat-val">1,204</div><div class="stat-label">Bookings, year to date</div></div>
+        <div class="stat-card"><div class="stat-val">$118.65</div><div class="stat-label">Avg. ticket value</div></div>
+        <div class="stat-card"><div class="stat-val">96%</div><div class="stat-label">On-time completion</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Generate a report</h3>
+          <div class="panel-tools">
+            <button class="btn-outline" id="reportPdf"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+            <button class="btn-outline" id="reportExcel"><i class="fa-solid fa-file-excel"></i> Excel</button>
+          </div>
+        </div>
+        <canvas id="reportChart" height="120"></canvas>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.7/sweetalert2.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<script>
+  const titles = {
+    overview: ['Dashboard', 'Shop performance at a glance.'],
+    bookings: ['Appointments', 'Review, approve, and track every job.'],
+    customers: ['Customers', 'Everyone with an account on file.'],
+    employees: ['Employees', 'Manage your technicians and their workload.'],
+    services: ['Services', 'What you offer, and what it costs.'],
+    vehicles: ['Vehicles', 'Every car that has come through the shop.'],
+    reports: ['Reports', 'Export data for accounting and planning.']
+  };
+
+  function activateTab(tabName){
+    document.querySelectorAll('.side-nav a[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+    document.getElementById('pageTitle').textContent = titles[tabName][0];
+    document.getElementById('pageSub').textContent = titles[tabName][1];
+    document.getElementById('sidebar').classList.remove('open');
+    window.scrollTo({top:0, behavior:'instant'});
+  }
+  document.querySelectorAll('.side-nav a[data-tab]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); activateTab(a.dataset.tab); });
+  });
+  document.querySelectorAll('[data-tab-link]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); activateTab(a.dataset.tabLink); });
+  });
+
+  document.getElementById('mobileToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Approve / reject bookings
+  document.querySelectorAll('.icon-btn.approve').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Swal.fire({ title: 'Booking approved', icon: 'success', confirmButtonColor: '#FF5A1F' });
+    });
+  });
+  document.querySelectorAll('.icon-btn.danger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Swal.fire({
+        title: 'Reject this booking?', text: 'The customer will be notified.', icon: 'warning',
+        showCancelButton: true, confirmButtonText: 'Reject', confirmButtonColor: '#D6432F', cancelButtonText: 'Back'
+      }).then(res => { if (res.isConfirmed) Swal.fire({ title: 'Booking rejected', icon: 'success', confirmButtonColor: '#FF5A1F' }); });
+    });
+  });
+
+  // Add employee / service
+  ['addEmployeeBtn','addServiceBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => {
+      Swal.fire({ title: id === 'addEmployeeBtn' ? 'Add employee' : 'Add service', text: 'Form goes here once connected to the backend.', icon: 'info', confirmButtonColor: '#FF5A1F' });
+    });
+  });
+
+  // Export buttons
+  ['exportPdf','exportExcel','reportPdf','reportExcel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => {
+      const fmt = id.toLowerCase().includes('pdf') ? 'PDF' : 'Excel';
+      Swal.fire({ title: `Exporting ${fmt}...`, text: 'Your report will download shortly.', icon: 'success', confirmButtonColor: '#FF5A1F', timer: 1600, showConfirmButton:false });
+    });
+  });
+
+  // Charts
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'line',
+    data: {
+      labels: ['Feb','Mar','Apr','May','Jun','Jul'],
+      datasets: [{
+        data: [11200, 12800, 13950, 15100, 16700, 18420],
+        borderColor: '#FF5A1F', backgroundColor: 'rgba(255,90,31,0.1)', fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: '#FF5A1F'
+      }]
+    },
+    options: { plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#F0EBDC'}, ticks:{ callback:v=>'$'+(v/1000)+'k', font:{family:'Space Mono', size:10} } }, x:{ grid:{display:false}, ticks:{font:{family:'Inter', size:11}} } } }
+  });
+
+  new Chart(document.getElementById('bookingsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Oil Change','Brakes','Diagnostics','AC Repair','Other'],
+      datasets: [{ data: [38, 27, 19, 14, 22], backgroundColor: ['#FF5A1F','#14161A','#E0A100','#2F9E68','#B8BEC6'], borderWidth:0 }]
+    },
+    options: { plugins:{legend:{position:'bottom', labels:{font:{family:'Inter', size:11}, boxWidth:10, padding:14}}} }
+  });
+
+  new Chart(document.getElementById('reportChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Feb','Mar','Apr','May','Jun','Jul'],
+      datasets: [
+        { label:'Revenue ($00s)', data:[112,128,140,151,167,184], backgroundColor:'#FF5A1F', borderRadius:4 },
+        { label:'Bookings', data:[98,104,118,126,139,146], backgroundColor:'#14161A', borderRadius:4 }
+      ]
+    },
+    options: { plugins:{legend:{position:'bottom', labels:{font:{family:'Inter', size:11}}}}, scales:{ y:{ grid:{color:'#F0EBDC'}, ticks:{font:{family:'Space Mono', size:10}} }, x:{ grid:{display:false}, ticks:{font:{family:'Inter', size:11}} } } }
+  });
+</script>
+</body>
+</html>
