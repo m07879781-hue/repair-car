@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Torque &amp; Co. — Full-Service Auto Care</title>
 <meta name="description" content="Book real mechanics for oil changes, brake service, diagnostics and more. Transparent pricing, tracked repairs, no surprises.">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#14161A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,6 +768,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
         });
       }
       cf.reset();
+    });
+  }
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("App is ready!"))
+        .catch(error => console.log("Service Worker Error:", error));
     });
   }
 </script>

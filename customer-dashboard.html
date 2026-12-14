@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#14161A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>My Dashboard — Torque &amp; Co.</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -532,6 +536,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       }
     }
   });
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("App is ready!"))
+        .catch(error => console.log("Service Worker Error:", error));
+    });
+  }
 </script>
 </body>
 </html>
